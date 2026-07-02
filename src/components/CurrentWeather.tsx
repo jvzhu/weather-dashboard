@@ -7,6 +7,8 @@ interface CurrentWeatherProps {
   current: CurrentWeatherData
   unit: TemperatureUnit
   updatedAt: string
+  isFavorite: boolean
+  onToggleFavorite: () => void
 }
 
 const formatTemperature = (value: number, unit: TemperatureUnit) =>
@@ -14,7 +16,7 @@ const formatTemperature = (value: number, unit: TemperatureUnit) =>
 
 const metricFormatter = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 })
 
-export const CurrentWeather = memo(({ location, current, unit, updatedAt }: CurrentWeatherProps) => {
+export const CurrentWeather = memo(({ location, current, unit, updatedAt, isFavorite, onToggleFavorite }: CurrentWeatherProps) => {
   const presentation = getWeatherPresentation(current.weatherCode, current.isDay === 1)
 
   const metrics = [
@@ -35,12 +37,23 @@ export const CurrentWeather = memo(({ location, current, unit, updatedAt }: Curr
       <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
         <div>
           <p className="text-sm font-semibold uppercase tracking-[0.3em] text-sky-600 dark:text-sky-300">Now</p>
-          <h1 id="current-weather-title" className="mt-3 text-3xl font-bold text-slate-900 dark:text-white sm:text-4xl">
-            {location.name}
-            <span className="block text-lg font-medium text-slate-500 dark:text-slate-300">
-              {[location.admin1, location.country].filter(Boolean).join(', ')}
-            </span>
-          </h1>
+          <div className="mt-3 flex flex-wrap items-start gap-2">
+            <h1 id="current-weather-title" className="text-3xl font-bold text-slate-900 dark:text-white sm:text-4xl">
+              {location.name}
+              <span className="block text-lg font-medium text-slate-500 dark:text-slate-300">
+                {[location.admin1, location.country].filter(Boolean).join(', ')}
+              </span>
+            </h1>
+            <button
+              type="button"
+              onClick={onToggleFavorite}
+              aria-pressed={isFavorite}
+              aria-label={isFavorite ? `Remove ${location.name} from favorites` : `Save ${location.name} to favorites`}
+              className="rounded-full border border-slate-200 bg-white/80 px-3 py-1.5 text-sm font-semibold text-slate-700 transition hover:border-sky-300 hover:text-sky-600 dark:border-white/10 dark:bg-slate-900/80 dark:text-slate-200 dark:hover:text-sky-200"
+            >
+              {isFavorite ? '★ Saved' : '☆ Save'}
+            </button>
+          </div>
           <div className="mt-6 flex items-end gap-4">
             <span className="text-6xl" aria-hidden="true">{presentation.icon}</span>
             <div>
