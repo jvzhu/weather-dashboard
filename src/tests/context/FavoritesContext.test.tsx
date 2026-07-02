@@ -89,7 +89,9 @@ describe('FavoritesContext', () => {
     const { unmount } = renderHarness([location])
 
     await userEvent.click(screen.getByRole('button', { name: 'add-persisted' }))
-    expect(localStorage.getItem(FAVORITES_STORAGE_KEY)).toContain('persisted')
+    await waitFor(() => {
+      expect(localStorage.getItem(FAVORITES_STORAGE_KEY)).toContain('persisted')
+    })
 
     unmount()
     renderHarness([location])
