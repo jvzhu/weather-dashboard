@@ -3,12 +3,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import './App.css'
 import { CurrentWeather } from './components/CurrentWeather.tsx'
 import { DailyForecast } from './components/DailyForecast.tsx'
+import { FavoriteCities } from './components/FavoriteCities.tsx'
 import { HourlyForecast } from './components/HourlyForecast.tsx'
 import { LoadingSpinner } from './components/LoadingSpinner.tsx'
 import { SearchBar } from './components/SearchBar.tsx'
 import { TemperatureToggle } from './components/TemperatureToggle.tsx'
 import { ThemeToggle } from './components/ThemeToggle.tsx'
 import { WeatherAlerts } from './components/WeatherAlerts.tsx'
+import { useFavorites } from './context/FavoritesContext.tsx'
 import { fetchWeather, reverseGeocode } from './services/weatherApi.ts'
 import type { LocationSuggestion, TemperatureUnit, WeatherData } from './types/weather.ts'
 
@@ -38,6 +40,7 @@ const formatUpdatedAt = (date: string, timezone: string) =>
   }).format(new Date(date))
 
 function App() {
+  const { favorites, addFavorite, removeFavorite, isFavorite } = useFavorites()
   const geolocationSupported = 'geolocation' in navigator
   const [unit, setUnit] = useState<TemperatureUnit>(getInitialUnit)
   const [weather, setWeather] = useState<WeatherData | null>(null)
@@ -125,6 +128,23 @@ function App() {
     () => (currentLocation ? [currentLocation.admin1, currentLocation.country].filter(Boolean).join(', ') : ''),
     [currentLocation],
   )
+  const currentLocationIsFavorite = useMemo(
+    () => (currentLocation ? isFavorite(currentLocation.id) : false),
+    [currentLocation, isFavorite],
+  )
+
+  const toggleCurrentLocationFavorite = useCallback(() => {
+    if (!currentLocation) {
+      return
+    }
+
+    if (currentLocationIsFavorite) {
+      removeFavorite(currentLocation.id)
+      return
+    }
+
+    addFavorite(currentLocation)
+  }, [addFavorite, currentLocation, currentLocationIsFavorite, removeFavorite])
 
   return (
     <div className="min-h-screen bg-[radial-gradient(circle_at_top,_rgba(56,189,248,0.16),_transparent_45%),linear-gradient(180deg,_#f8fbff_0%,_#eef6ff_46%,_#e2ecf9_100%)] px-4 py-6 text-slate-900 transition dark:bg-[radial-gradient(circle_at_top,_rgba(14,165,233,0.16),_transparent_40%),linear-gradient(180deg,_#020617_0%,_#0f172a_45%,_#111827_100%)] dark:text-white sm:px-6 lg:px-10">
@@ -135,7 +155,7 @@ function App() {
               <p className="text-sm font-semibold uppercase tracking-[0.3em] text-sky-600 dark:text-sky-300">Open-Meteo dashboard</p>
               <h1 className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl">Your forecast at a glance</h1>
               <p className="mt-4 text-base text-slate-600 dark:text-slate-300">
-                Current conditions, hourly trends, weekly outlooks, and weather alerts in a single responsive view.
+                Current conditions, hourly trends, weekly outlooks, favorites, and weather alerts in a single responsive view.
               </p>
               {locationSummary && (
                 <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">Currently selected: {currentLocation?.name}, {locationSummary}</p>
@@ -155,6 +175,13 @@ function App() {
               onLocateMe={loadGeolocation}
               disabled={isLoading}
             />
+            <FavoriteCities
+              favorites={favorites}
+              currentLocationId={currentLocation?.id}
+              onSelect={(location) => loadForecast(location)}
+              onRemove={removeFavorite}
+              disabled={isLoading}
+            />
           </div>
         </header>
 
@@ -162,7 +189,7 @@ function App() {
           <div className="rounded-3xl border border-white/40 bg-white/70 p-5 shadow-panel dark:border-white/10 dark:bg-slate-900/65">
             <h2 id="settings-panel-title" className="text-lg font-semibold">Settings & status</h2>
             <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
-              Preferences are saved in your browser for theme and temperature units.
+              Preferences are saved in your browser for theme, temperature units, and favorite cities.
             </p>
             {statusMessage && (
               <p className="mt-4 rounded-2xl bg-sky-50 px-4 py-3 text-sm text-sky-700 dark:bg-sky-500/10 dark:text-sky-200">
@@ -181,6 +208,7 @@ function App() {
             <ul className="mt-3 space-y-2 text-sm text-slate-600 dark:text-slate-300">
               <li>• Global city search with autocomplete</li>
               <li>• Automatic geolocation on load</li>
+              <li>• Save up to 8 favorite cities (oldest saved city is replaced when full)</li>
               <li>• Theme and unit preferences saved locally</li>
               <li>• Current weather, hourly trend, 5-day outlook, and alerts</li>
             </ul>
@@ -197,6 +225,8 @@ function App() {
                 current={weather.current}
                 unit={unit}
                 updatedAt={formatUpdatedAt(weather.updatedAt, weather.timezone)}
+                isFavorite={currentLocationIsFavorite}
+                onToggleFavorite={toggleCurrentLocationFavorite}
               />
               <div className="grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
                 <HourlyForecast items={weather.hourly} unit={unit} />
