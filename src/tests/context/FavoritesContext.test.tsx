@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { LocationSuggestion } from '../../types/weather.ts'
 import { FAVORITES_STORAGE_KEY, FavoritesProvider, MAX_FAVORITES, useFavorites } from '../../context/FavoritesContext.tsx'
