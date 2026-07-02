@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weather Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="dashboard">
+    <header>
+      <h1>⛅ Weather Dashboard</h1>
+      <form id="search-form" autocomplete="off">
+        <input id="search-input" type="text" placeholder="Search city… (e.g. Tokyo)" aria-label="City name" required />
+        <button type="submit">Search</button>
+        <button type="button" id="geo-btn" title="Use my location">📍</button>
+        <button type="button" id="unit-btn" title="Toggle °C/°F">°F</button>
+      </form>
+    </header>
+
+    <p id="status" role="status" hidden></p>
+
+    <section id="current" class="card" hidden>
+      <div class="current-header">
+        <h2 id="place-name"></h2>
+        <span id="updated-at"></span>
+      </div>
+      <div class="current-main">
+        <span id="current-icon" class="big-icon"></span>
+        <div>
+          <div id="current-temp" class="big-temp"></div>
+          <div id="current-label"></div>
+        </div>
+      </div>
+      <dl class="current-details">
+        <div><dt>Feels like</dt><dd id="feels-like"></dd></div>
+        <div><dt>Humidity</dt><dd id="humidity"></dd></div>
+        <div><dt>Wind</dt><dd id="wind"></dd></div>
+        <div><dt>Pressure</dt><dd id="pressure"></dd></div>
+        <div><dt>Sunrise</dt><dd id="sunrise"></dd></div>
+        <div><dt>Sunset</dt><dd id="sunset"></dd></div>
+      </dl>
+    </section>
+
+    <section id="hourly-section" hidden>
+      <h2>Next 24 hours</h2>
+      <div id="hourly" class="hourly-strip"></div>
+    </section>
+
+    <section id="daily-section" hidden>
+      <h2>7-day forecast</h2>
+      <div id="daily" class="daily-grid"></div>
+    </section>
+
+    <footer>
+      Data: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (no API key required)
+    </footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
