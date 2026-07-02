@@ -41,14 +41,20 @@ const getInitialFavorites = (): LocationSuggestion[] => {
       return []
     }
 
-    const deduped = parsed.filter(isLocationSuggestion).reduce<LocationSuggestion[]>((accumulator, location) => {
-      if (accumulator.some((item) => item.id === location.id)) {
-        return accumulator
-      }
-      return [...accumulator, location]
-    }, [])
+    const seen = new Set<string>()
+    const result: LocationSuggestion[] = []
 
-    return deduped.slice(-MAX_FAVORITES)
+    for (let index = parsed.length - 1; index >= 0 && result.length < MAX_FAVORITES; index -= 1) {
+      const entry = parsed[index]
+      if (!isLocationSuggestion(entry) || seen.has(entry.id)) {
+        continue
+      }
+
+      seen.add(entry.id)
+      result.unshift(entry)
+    }
+
+    return result
   } catch {
     return []
   }
